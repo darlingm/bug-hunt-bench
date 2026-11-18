@@ -74,6 +74,9 @@ async function boot() {
   const DATA = await res.json();
   render(DATA);
   initTheme();
+  // theme-boot.js marks every page as loading before first paint; the board clears
+  // it once drawn, and this page has to as well or it stays loading forever
+  document.documentElement.classList.remove('is-loading');
   scrollToHash();
   /* The web fonts land after the first paint and reflow everything above the
      target, so a jump made before they arrive lands short. Do it once more when
@@ -83,6 +86,8 @@ async function boot() {
 }
 
 boot().catch((err) => {
+  // a failed load must look failed, not loading
+  document.documentElement.classList.remove('is-loading');
   const host = $('method-body');
   if (host) {
     host.textContent = '';
