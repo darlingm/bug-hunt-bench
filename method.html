@@ -126,6 +126,19 @@
     <ol class="caveats" id="caveats-body"></ol>
   </section>
 
+  <!-- Rendered from data/subscriber-rates.json, the one hand-kept input on the
+       site, not from benchmark.json. Hidden until that file has loaded. -->
+  <section class="prose wrap" id="subscriber-cost" aria-labelledby="subscriber-title" hidden>
+    <p class="eyebrow">The other reading of the cost column</p>
+    <h2 id="subscriber-title">Subscriber cost</h2>
+    <div id="subscriber-body"></div>
+    <dl class="glossary" id="subscriber-rates"></dl>
+    <h3 class="eyebrow subhead" id="subscriber-caveats-title">Where it stops</h3>
+    <ol class="caveats" id="subscriber-caveats" aria-labelledby="subscriber-caveats-title"></ol>
+    <!-- the working behind the figures above: every source, its raw figure and the arithmetic -->
+    <p class="backlink--end"><a href="/docs/subscriber-rates.md">Source measurements and multiplier calculations (Markdown)</a></p>
+  </section>
+
   <section class="prose wrap" id="definitions" aria-labelledby="glossary-title">
     <p class="eyebrow">Read the columns right</p>
     <h2 id="glossary-title">Definitions</h2>
@@ -158,7 +171,7 @@
 <footer class="footer">
   <div class="wrap footer__inner">
     <p><strong>Bug Hunt Bench</strong> — built and run by <a href="https://www.productcompass.pm">Pawel Huryn</a>. Updated <time id="footer-updated" datetime="">&nbsp;</time>. <a href="/">Back to the board</a>. <a href="https://staygreen.io/s/bug-hunt-benchmark" target="_blank" rel="noopener" aria-label="Status (opens in a new tab)">Status</a>.</p>
-    <p>Every word on this page is read from <a href="/data/benchmark.json">data/benchmark.json</a>, generated from the <a href="https://github.com/phuryn/bug-hunt-bench/tree/main/results">public scoreboards</a>. Nothing here is typed by hand.</p>
+    <p>Every word on this page is read from <a href="/data/benchmark.json">data/benchmark.json</a>, generated from the <a href="https://github.com/phuryn/bug-hunt-bench/tree/main/results">public scoreboards</a>. Nothing here is typed by hand, with one exception: the subscriber-cost section is read from <a href="/data/subscriber-rates.json">data/subscriber-rates.json</a>, the one hand-kept source of plan assumptions, with its sources.</p>
   </div>
 </footer>
 </body>

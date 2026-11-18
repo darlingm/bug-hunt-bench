@@ -12,11 +12,12 @@ import {
   COLUMNS, GROUPS, TOTALS, BAR_SCALE_NOTE, NOTE_MARK, fmtCost, fmtWall, fmtInt,
   fmtDate, barRatio, barScales, effortSuffix, compareRuns, firstSentence,
   costSentence, segmentsText, runName, reportRunNotes, reportFootnotes,
-} from './format.js?v=11e9967a90';
-import { scatterLayout, resolveAxis } from './scatter.js?v=11e9967a90';
-import { coverageLayout, coverageOrderNote, coverageSummaryNote, coverageColor } from './coverage.js?v=11e9967a90';
-import { runColor, activeTheme } from './theme.js?v=11e9967a90';
-import { nRuns } from './table.js?v=11e9967a90';
+  costField, columnLabel, sortField,
+} from './format.js?v=5919157f8a';
+import { scatterLayout, resolveAxis } from './scatter.js?v=5919157f8a';
+import { coverageLayout, coverageOrderNote, coverageSummaryNote, coverageColor } from './coverage.js?v=5919157f8a';
+import { runColor, activeTheme } from './theme.js?v=5919157f8a';
+import { nRuns } from './table.js?v=5919157f8a';
 
 const SCALE = 2;
 const PAD = 32;
@@ -228,9 +229,10 @@ function drawTable(ctx, T, runs, state, w, report) {
   /* the same geometry as the screen: every bar scaled to the longest figure
      among the rows ON THIS CARD, so an exported selection reads like the
      selection it was exported from */
-  const { fixedMax, extrasMax, wallMax, costMax } = barScales(runs);
+  const costKey = costField(state);
+  const { fixedMax, extrasMax, wallMax, costMax } = barScales(runs, costKey);
   const { columns = COLUMNS, groups = GROUPS, scoreTotal = TOTALS.fixed, rowDetails } = report || {};
-  const cols = columns.map((c) => ({ ...c }));
+  const cols = columns.map((c) => ({ ...c, label: columnLabel(c, state) }));
   const totalW = cols.reduce((s, c) => s + c.w, 0);
   const scale = (w - PAD * 2) / totalW;
   let x = PAD;
@@ -298,7 +300,7 @@ function drawTable(ctx, T, runs, state, w, report) {
   const markFor = (run, key) => rowDetails?.get(run).marks.has(key) ? ` ${NOTE_MARK}` : '';
   const wallValue = report ? fmtInt : fmtWall;
   const wallUnit = (r) => 'min' + markFor(r, 'wall_min');
-  const costValue = (r) => (report && r.cost_estimated ? '≈' : '') + fmtCost(r.cost_usd, r.cost_decimals) + markFor(r, 'cost_usd');
+  const costValue = (r) => (report && r.cost_estimated ? '≈' : '') + fmtCost(r[costKey], costKey === 'cost_usd' ? r.cost_decimals : undefined) + markFor(r, 'cost_usd');
   const denominator = `/${scoreTotal}`;
   const reserve = {
     fixed: Math.max(report ? 78 : 58, 12 + widest(runs.map((r) => fmtInt(r.fixed)), `600 15px ${SANS}`)
@@ -311,7 +313,7 @@ function drawTable(ctx, T, runs, state, w, report) {
   const denWidth = report ? widest([denominator], `11px ${SANS}`) : 0;
   const sampleRadius = report ? parseFloat(cssVar('--sample-size')) / 2 : 0;
   const sampleStep = report ? parseFloat(cssVar('--sample-step')) : 0;
-  const sorted = rowDetails ? [...rowDetails.keys()] : runs.slice().sort((a, b) => compareRuns(a, b, state.sort, state.dir));
+  const sorted = rowDetails ? [...rowDetails.keys()] : runs.slice().sort((a, b) => compareRuns(a, b, sortField(state), state.dir));
 
   sorted.forEach((run) => {
     const top = y;
@@ -382,7 +384,7 @@ function drawTable(ctx, T, runs, state, w, report) {
       } else if (c.key === 'cost_usd') {
         // the figure only; which of these are bills and which are estimates is
         // one generated sentence in the footer, as it is in the key on the page
-        const end = drawBar(c, top + 13, barRatio(run.cost_usd, costMax), 13, T.bar, reserve.cost);
+        const end = drawBar(c, top + 13, barRatio(run[costKey], costMax), 13, T.bar, reserve.cost);
         text(ctx, costValue(run), end + 10, baseline + 2, `12.5px ${SANS}`, T.ink2);
       } else {
         const v = run[c.key];
@@ -715,9 +717,10 @@ function unplottedNote(runs, axis) {
 /* -------------------------------------------------------------------- main */
 
 export async function exportView({
-  view, axis, runs, allRuns, state, meta, glossary, caveat, siteUrl, presetName, report,
+  view, axis, runs, allRuns, state, meta, glossary, caveat, siteUrl, presetName, report, subscriberNote,
 }) {
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const exportTheme = activeTheme();
   const T = theme();
   const isChart = Boolean(axis);
   const isCoverage = view === 'coverage';
@@ -730,7 +733,7 @@ export async function exportView({
   const w = isChart ? 1100 : 1240;
   const plotW = w - PAD * 2;
   const sortCol = (report?.columns || COLUMNS).find((c) => c.key === state.sort);
-  const sortLabel = `${sortCol ? sortCol.label : state.sort} ${state.dir === 'asc' ? 'ascending' : 'descending'}`;
+  const sortLabel = `${sortCol ? columnLabel(sortCol, state) : state.sort} ${state.dir === 'asc' ? 'ascending' : 'descending'}`;
   const reportChart = report && isChart ? scatterLayout(runs, allRuns, plotW, Math.round(plotW * 0.5), axis) : null;
   const tableNotes = report && !isChart && !isCoverage
     ? new Map(runs.slice().sort((a, b) => compareRuns(a, b, state.sort, state.dir)).map((r) => [r, reportRunNotes(r)]))
@@ -748,7 +751,9 @@ export async function exportView({
     defLines = wrapText(measure, report.chartCaption(reportChart), `11.5px ${SANS}`, plotW);
   } else if (isChart && caveat) {
     const flagged = axis.flag ? runs.filter((r) => r[axis.flag]).length : 0;
-    const defText = firstSentence(caveat)
+    // the subscriber definition is two short sentences and needs both: what the
+    // figure is, and the assumption it rests on
+    const defText = (axis.id === 'subscriber' ? caveat : firstSentence(caveat))
       + (flagged ? ` ${NOTE_MARK} ${flagged} of the ${runs.length} runs shown carry a note on how that figure was taken.` : '');
     defLines = wrapText(measure, defText, `11.5px ${SANS}`, w - PAD * 2);
   }
@@ -759,9 +764,13 @@ export async function exportView({
      THIS card, exactly as the key generates it from the runs on screen. */
   // coverage has no cost sentence of its own — the caption there is the order
   // note and the summary counts, added to the footer lines below instead
-  const costLine = !report && (isChart ? axis.id === 'cost' : !isCoverage)
-    ? segmentsText(costSentence(runs, glossary))
-    : '';
+  // on subscriber cost the card carries its definition and which runs have no
+  // rate instead: the cost kinds describe dollar figures this card does not show
+  const subscriber = subscriberNote && costField(state) === 'subscriber_cost';
+  let costLine = '';
+  if (isChart && axis.id === 'subscriber') costLine = subscriberNote.coverage;
+  else if (subscriber && !isChart && !isCoverage) costLine = `${subscriberNote.definition} ${subscriberNote.coverage}`.trim();
+  else if (!report && (isChart ? axis.id === 'cost' : !isCoverage)) costLine = segmentsText(costSentence(runs, glossary));
   const skippedReportRuns = reportChart && (axis.describeSkipped
     ? axis.describeSkipped(reportChart)
     : unplottedNote(runs, reportChart.axis));
@@ -772,12 +781,14 @@ export async function exportView({
     ...harnessNotes,
   ] : [
     isChart
-      ? `${runs.length} of ${allRuns.length} runs shown — ${presetName}. ${resolveAxis(axis).noun} on a ${resolveAxis(axis).scale === 'log' ? 'logarithmic' : 'linear'} axis; the score axis stops above the board's best run, which is out of 105.`
+      ? `${runs.length} of ${allRuns.length} runs ${axis.id === 'subscriber' ? 'selected' : 'shown'} — ${presetName}. ${resolveAxis(axis).noun} on a ${resolveAxis(axis).scale === 'log' ? 'logarithmic' : 'linear'} axis; the score axis stops above the board's best run, which is out of 105.`
       : isCoverage
         ? `${runs.length} of ${allRuns.length} runs shown — ${presetName}.`
         : `${runs.length} of ${allRuns.length} runs shown — ${presetName}. Sorted by ${sortLabel}.`,
-    // a run with no figure on this map's measure is not drawn - the card says so, as the page does
-    isChart ? unplottedNote(runs, axis) : null,
+    // a run with no figure on this map's measure is not drawn - the card says so, as the page does.
+    // On the subscriber map they are every run without a rate, often a dozen or more: the cost line
+    // below counts them and says why, rather than this line naming each one
+    isChart && axis.id !== 'subscriber' ? unplottedNote(runs, axis) : null,
     'Score = planted bugs fixed, verified blind against a withheld answer key. Unplanted defects are real, but they are counted separately and never added to the score.',
     // the same sentence the page carries, because an exported PNG travels alone
     isChart || isCoverage ? null : BAR_SCALE_NOTE,
@@ -796,9 +807,16 @@ export async function exportView({
   let reportTable;
   let bodyH;
   if (isChart) {
+    // the legend lists the points drawn, not the runs selected: a run with no
+    // figure on this axis (a free run on a log axis, a run with no subscription
+    // rate) is off the map, and sizing for it leaves a band of empty plate
+    const onAxis = runs.filter((r) => {
+      const v = r[axis.key];
+      return v !== null && v !== undefined && (axis.scale !== 'log' || v > 0);
+    }).length;
     bodyH = 20 + Math.round(plotW * 0.5) + 8
       + (defLines.length ? 14 + defLines.length * 15 - 4 : 0)
-      + (reportChart ? 20 : 16 + Math.ceil(runs.length / 3) * 17 + 16);
+      + (reportChart ? 20 : 16 + Math.ceil(onAxis / 3) * 17 + 16);
   } else if (isCoverage) {
     // the same rhythm drawCoverage() draws in, so the canvas is never too
     // short (clipped) or too tall (a band of empty plate before the footer) —
@@ -861,7 +879,9 @@ export async function exportView({
   a.href = url;
   // the view and the theme are both baked into the file name, so two exports never collide
   const fileRoot = report ? meta.slug : 'bug-hunt-bench';
-  a.download = `${fileRoot}-${isChart ? axis.slug : isCoverage ? 'coverage' : 'leaderboard'}-${activeTheme()}-${meta.updated}.png`;
+  const filenameView = isChart ? axis.slug : isCoverage ? 'coverage'
+    : subscriber ? 'leaderboard-subscriber' : 'leaderboard';
+  a.download = `${fileRoot}-${filenameView}-${exportTheme}-${meta.updated}.png`;
   document.body.appendChild(a);
   a.click();
   a.remove();

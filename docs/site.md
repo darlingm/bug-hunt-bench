@@ -22,7 +22,8 @@ through any local server and it runs.
 ├── method.html                THE METHOD PAGE: method, caveats, definitions
 ├── harness/*.html             STATIC HARNESS COMPARISONS: one shell per report
 ├── data/
-│   ├── benchmark.json         GENERATED — board and method data
+│   ├── benchmark.json         GENERATED — scores, recorded costs and other run measurements
+│   ├── subscriber-rates.json  HAND-KEPT — subscriber-cost multipliers (see docs/subscriber-rates.md)
 │   └── harness/*.json         GENERATED — report runs and menu index
 ├── assets/
 │   ├── css/site.css           shared theme tokens and components, responsive + print
@@ -39,6 +40,7 @@ through any local server and it runs.
 │       ├── table.js           leaderboard table: colgroup, sortable head, rows
 │       ├── scatter.js         all three maps — one layout function, three axis specs
 │       ├── coverage.js        coverage of anonymized bugs or public tasks
+│       ├── subscriber.js      subscriber cost: rate matching, multipliers, its sentence and fields
 │       ├── selector.js        searchable run picker grouped by vendor
 │       └── export-png.js      canvas renderer for "Export this view (PNG)"
 ├── netlify.toml               publish = repo root, asset-stamp command, page rewrites
@@ -115,7 +117,10 @@ data. The two Terminal-Bench reports use the published trial and summary CSVs.
 
 Everything on the page — every score, bar, tick, axis, label, definition and
 caveat — is read from that file at runtime. The page contains no duplicated
-figures, which is why a data refresh needs no other edit.
+figures, which is why a data refresh needs no other edit. The one exception is
+subscriber cost: it divides a recorded `cost_usd` by a plan multiplier from
+`data/subscriber-rates.json`, the one hand-kept source of plan assumptions. Its
+working and sources are in [subscriber-rates.md](subscriber-rates.md).
 
 A few strings are maintained by hand and are the only things that can drift.
 Every one of them is deliberately written without figures, so a data refresh
@@ -235,13 +240,15 @@ maintenance burden.
 
 ## Linkable state
 
-Selection, sort and view live in the query string:
+The query string carries the run selection, sort order, view and cost basis.
 
 ```
-?preset=featured|all|ceiling|clear     a named preset
+?preset=featured|all|ceiling|best-per-lab|subscription|clear   a named preset
 ?runs=<slug>,<slug>                    an explicit selection (slugs from run ids)
 ?sort=<column key>&dir=asc|desc        table sort
 ?view=table|scatter|time|turns|coverage   active view (scatter = score vs cost)
+?cost=subscriber                       show subscriber cost (default is API list price)
+?rate_openai=30                        custom multiplier, also rate_claude and rate_fable
 ```
 
 `https://…/?preset=ceiling&sort=cost_usd&dir=asc&view=scatter` reloads exactly
@@ -377,6 +384,9 @@ Board exports include the score definition, the update date, the selection and
 sort, and the canonical URL. The cost note appears where the card shows a
 dollar figure. The five views land as
 `bug-hunt-bench-{leaderboard|score-vs-cost|score-vs-time|score-vs-turns|coverage}-{theme}-{date}.png`.
+
+Subscriber-cost exports use `leaderboard-subscriber` or
+`score-vs-subscriber-cost` as the view.
 
 Report exports use the same renderer. They carry the report heading, selected
 view, harness and run counts, visible measurement notes, and the report's
