@@ -8,10 +8,10 @@
    straight at them: a reader who clicks "cost tag" under the table should land
    on that definition, not at the top of this page. */
 
-import { glossaryTerm, fmtDate, el } from './format.js?v=5919157f8a';
-import { initTheme } from './theme.js?v=5919157f8a';
-import './nav.js?v=5919157f8a';
-import { loadSubscriberRates } from './subscriber.js?v=5919157f8a';
+import { glossaryTerm, fmtDate, el } from './format.js?v=26319c6426';
+import { initTheme } from './theme.js?v=26319c6426';
+import './nav.js?v=26319c6426';
+import { loadSubscriberRates } from './subscriber.js?v=26319c6426';
 
 const $ = (id) => document.getElementById(id);
 
@@ -75,6 +75,21 @@ function render(DATA) {
    the site kept by hand - which is why every multiplier is printed here with
    what it rests on, and why the section stays hidden if that file is missing
    rather than showing figures from anywhere else. */
+/** What a rate is on each plan other than the reference one, with the reason. */
+function planSteps(r, RATES) {
+  const ref = RATES.reference_plan_usd_month;
+  return RATES.plans_usd_month.filter((fee) => fee !== ref).map((fee) => {
+    const f = r.plan_factor?.[String(fee)];
+    if (!Number.isFinite(f)) return null;
+    const on = Number((r.multiplier * f).toPrecision(6));
+    const head = f === 1 ? `On a $${fee} plan: the same ×${on}.` : `On a $${fee} plan: ×${on}, ${f === 2 ? 'twice' : `${f} times`} the $${ref} figure.`;
+    return el('span', { class: 'rate__step' }, [
+      head,
+      typeof r.plan_factor_basis === 'string' ? ` ${r.plan_factor_basis}` : '',
+    ]);
+  }).filter(Boolean);
+}
+
 function renderSubscriber(RATES) {
   if (!RATES) return;
   const body = $('subscriber-body');
@@ -82,7 +97,7 @@ function renderSubscriber(RATES) {
   body.appendChild(el('p', { class: 'prose__p', text: RATES.definition }));
   body.appendChild(el('p', {
     class: 'prose__p',
-    text: `The board uses the same dollar multiplier across the plans listed for each model family. The tooltip expresses weekly quota use for a $${RATES.reference_plan_usd_month}/month reference plan. At twice the monthly fee, the same run uses half that percentage. The default multipliers below are dated ${fmtDate(RATES.as_of)}. You can adjust them on the board and share your settings in the link.`,
+    text: `Each multiplier below is the figure for a $${RATES.reference_plan_usd_month}/month plan. The board can be set to ${RATES.plans_usd_month.map((v) => `$${v}`).join(' or ')} a month; a rate whose dearer plan holds more per dollar of fee says by how much, and why, and the board applies that step. The tooltip gives a run’s share of the chosen plan’s week. The default multipliers below are dated ${fmtDate(RATES.as_of)}. You can adjust them on the board and share your settings in the link.`,
   }));
 
   const dl = $('subscriber-rates');
@@ -97,6 +112,7 @@ function renderSubscriber(RATES) {
     dl.appendChild(el('dd', {}, [
       el('span', { class: 'rate__plans', text: `${r.plans} · runs in ${r.harness}` }),
       typeof r.basis === 'string' ? r.basis : null,
+      ...planSteps(r, RATES),
       sources.length ? el('span', { class: 'rate__sources' }, ['Sources: ', ...sources, '.']) : null,
     ]));
   });

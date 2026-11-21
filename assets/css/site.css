@@ -545,6 +545,8 @@ h1 em { font-style: normal; color: var(--accent); }
 .costbasis__rate { display: inline-flex; align-items: center; gap: 5px; cursor: text; }
 .costbasis__name { color: var(--ink-2); }
 .costbasis__times { color: var(--neutral); }
+.costbasis__on { color: var(--muted); font-variant-numeric: tabular-nums; }
+.costbasis__on[hidden] { display: none; }
 .costbasis__input {
   font: inherit; font-size: 12.5px; width: 4.4em; padding: 5px 6px;
   border: 1px solid var(--hairline); border-radius: 3px;
@@ -1138,6 +1140,7 @@ h1 em { font-style: normal; color: var(--accent); }
 .prose .subhead { margin: 36px 0 12px; }
 .glossary dd .rate__plans { display: block; color: var(--muted); font-size: 12.5px; margin-bottom: 4px; }
 .glossary dd .rate__sources { display: block; margin-top: 6px; font-size: 12.5px; }
+.glossary dd .rate__step { display: block; margin-top: 6px; }
 
 .caveats { list-style: none; margin: 0; padding: 0; max-width: 82ch; }
 .caveats li {

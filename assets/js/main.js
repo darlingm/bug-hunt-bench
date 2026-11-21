@@ -9,20 +9,20 @@
 import {
   COLUMNS, BAR_SCALE_NOTE, NOTE_MARK, costSentence, segmentsText, firstSentence,
   caveatHref, defHref, methodHref, slugify, fmtDate, el, EFFORT_RANK,
-} from './format.js?v=11e9967a90';
-import { renderHead, renderBody, renderColgroup } from './table.js?v=11e9967a90';
+} from './format.js?v=26319c6426';
+import { renderHead, renderBody, renderColgroup } from './table.js?v=26319c6426';
 import {
   renderScatter, AXES, SCALES, scaledAxis, scaleSentence,
-} from './scatter.js?v=5919157f8a';
+} from './scatter.js?v=26319c6426';
 import {
-  loadSubscriberRates, rateParam, parseMultiplier, defaultMultipliers,
+  loadSubscriberRates, rateParam, parseMultiplier, defaultMultipliers, parsePlan,
   stampSubscriberCost, subscriberSentence, renderRateFields, syncRateFields,
-} from './subscriber.js?v=5919157f8a';
-import { matchingRuns, renderPicker, refreshGroups } from './selector.js?v=5919157f8a';
-import { exportView } from './export-png.js?v=5919157f8a';
-import { initTheme, hasAdjustedColors } from './theme.js?v=5919157f8a';
-import { renderCoverage, coverageOrderNote, coverageSummaryNote } from './coverage.js?v=5919157f8a';
-import { comparisonIndex } from './nav.js?v=5919157f8a';
+} from './subscriber.js?v=26319c6426';
+import { matchingRuns, renderPicker, refreshGroups } from './selector.js?v=26319c6426';
+import { exportView } from './export-png.js?v=26319c6426';
+import { initTheme, hasAdjustedColors } from './theme.js?v=26319c6426';
+import { renderCoverage, coverageOrderNote, coverageSummaryNote } from './coverage.js?v=26319c6426';
+import { comparisonIndex } from './nav.js?v=26319c6426';
 
 const PRESETS = {
   featured: { test: (r) => r.featured === true, name: 'Featured runs' },
@@ -121,9 +121,11 @@ const state = {
   scale: {},
   // Which reading of the cost column the board shows: 'api' (cost_usd, from the
   // data file) or 'subscriber' (subscriber_cost - see subscriber.js), and the
-  // multipliers that second reading is drawn with, by rate id.
+  // multipliers that second reading is drawn with, by rate id - each the
+  // reference plan's figure - and the monthly fee of the plan it is shown for.
   cost: 'api',
   mult: {},
+  plan: null,
 };
 
 let DATA = null;
@@ -238,7 +240,9 @@ function readUrl() {
       if (v !== null) state.mult[r.id] = v;
     });
   }
-  stampSubscriberCost(RUNS, RATES, state.mult);
+  // the plan, like a multiplier: a fee the file lists, or the reference plan
+  state.plan = RATES ? parsePlan(p.get('plan'), RATES) : null;
+  stampSubscriberCost(RUNS, RATES, state.mult, state.plan);
 
   const runsParam = p.get('runs');
   state.unavailableSlugs = [];
@@ -291,6 +295,7 @@ function writeUrl() {
   if (state.cost !== 'api') p.set('cost', state.cost);
   // only a multiplier that differs from the file is the reader's own to carry
   if (RATES) {
+    if (state.plan !== RATES.reference_plan_usd_month) p.set('plan', String(state.plan));
     RATES.rates.forEach((r) => {
       if (state.mult[r.id] !== r.multiplier) p.set(rateParam(r.id), String(state.mult[r.id]));
     });
@@ -436,7 +441,7 @@ function costKey(runs) {
 /** The subscriber reading's own sentence: what the figure is, with the
     multipliers in force, and which of the rows on screen have no rate. */
 function subscriberNote(runs) {
-  return subscriberSentence(runs, RATES, state.mult, methodHref('subscriber-cost'));
+  return subscriberSentence(runs, RATES, state.mult, methodHref('subscriber-cost'), null, state.plan);
 }
 
 function subscriberKey(runs) {
@@ -595,7 +600,7 @@ function renderChart(key) {
   legend.textContent = '';
   $(V.scaleNote).textContent = scaleSentence(A, RUNS);
   if (!runs.length) return;
-  const referencePlan = state.cost === 'subscriber' ? RATES.reference_plan_usd_month : null;
+  const referencePlan = state.cost === 'subscriber' ? state.plan : null;
   const L = renderScatter($(V.host), runs, RUNS, A, chartFootnote(A.id), scaleSwitch(key, A), referencePlan);
   lastChartWidth[key] = $(V.host).clientWidth;
   if (!L) return;
@@ -717,26 +722,53 @@ function renderCostBasis() {
     b.setAttribute('aria-pressed', String(b.dataset.cost === state.cost));
   });
   $('costbasis-rates').hidden = !sub;
+  $('costbasis-plan').hidden = !sub;
   $('costbasis-note').hidden = !sub;
+  document.querySelectorAll('[data-plan]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(Number(b.dataset.plan) === state.plan));
+  });
   // the caption names what the key under the table explains, for the reading on screen
   $('caption-key-api').hidden = sub;
   $('caption-key-subscriber').hidden = !sub;
-  syncRateFields($('costbasis-rates'), RATES, state.mult);
+  syncRateFields($('costbasis-rates'), RATES, state.mult, state.plan);
 }
 
 /** The static half of the control, from the rates file: the fields and the
     line under them. Shown only once there is a file to draw them from. */
 function initCostBasis() {
   if (!RATES) return;
+  /* the plans come from the file, as the fields do; with one plan listed there
+     is nothing to choose, and no switch */
+  const plans = $('costbasis-plan');
+  plans.textContent = '';
+  if (RATES.plans_usd_month.length > 1) {
+    RATES.plans_usd_month.forEach((fee) => {
+      const b = el('button', {
+        type: 'button', class: 'preset', 'data-plan': String(fee), 'aria-pressed': 'false', text: `$${fee} plan`,
+      });
+      b.addEventListener('click', () => onPlan(fee));
+      plans.appendChild(b);
+    });
+  }
   renderRateFields($('costbasis-rates'), RATES, state, onMultiplier);
+  const ref = RATES.reference_plan_usd_month;
+  // the vendors whose figures a dearer plan steps up, named from the file
+  const stepped = [...new Set(RATES.rates
+    .filter((r) => Object.values(r.plan_factor || {}).some((f) => f !== 1))
+    .map((r) => r.vendor))];
+  const step = stepped.length
+    ? `; on a dearer plan, ${stepped.join(' and ')}’s figures step up by the ratio the provider states, an extrapolation`
+    : '';
   const note = $('costbasis-note');
   note.textContent = '';
   note.append(
-    `Subscriber cost allocates part of a $${RATES.reference_plan_usd_month}+/month plan fee to each run, assuming you use the full weekly allowance. The default multipliers express API dollars per dollar of plan fee, as of ${fmtDate(RATES.as_of)}. Change a multiplier and the link keeps your figures. `,
+    `Subscriber cost allocates part of a monthly plan fee to each run, assuming you use the full weekly allowance. The multipliers are API dollars per dollar of a $${ref} plan’s fee, as of ${fmtDate(RATES.as_of)}${step}. Change a multiplier and the link keeps your figures. `,
     el('a', { class: 'deflink', href: methodHref('subscriber-cost') }, ['Sources and assumptions']),
     '.',
   );
   $('costbasis').hidden = false;
+  // the board was drawn before these controls existed: put them in step with it now
+  renderCostBasis();
 }
 
 function renderAll() {
@@ -785,11 +817,20 @@ function onCostBasis(basis) {
   writeUrl();
 }
 
+/** The plan the subscriber reading is shown for. */
+function onPlan(fee) {
+  if (fee === state.plan) return;
+  state.plan = fee;
+  stampSubscriberCost(RUNS, RATES, state.mult, state.plan);
+  renderViews();
+  writeUrl();
+}
+
 /** One multiplier changed - or, with no id, all of them back to the file's. */
 function onMultiplier(id, value) {
   if (id === null) state.mult = defaultMultipliers(RATES);
   else state.mult = { ...state.mult, [id]: value };
-  stampSubscriberCost(RUNS, RATES, state.mult);
+  stampSubscriberCost(RUNS, RATES, state.mult, state.plan);
   renderViews();
   writeUrl();
 }
@@ -920,7 +961,7 @@ function wire() {
       // drawn without the method link: a card has nothing to click, and the
       // site address is already in its footer
       const note = state.cost === 'subscriber'
-        ? subscriberSentence(runs, RATES, state.mult, null, axis?.id === 'subscriber' ? axis.scale : null)
+        ? subscriberSentence(runs, RATES, state.mult, null, axis?.id === 'subscriber' ? axis.scale : null, state.plan)
         : null;
       const flat = note ? {
         definition: segmentsText(note.definition),

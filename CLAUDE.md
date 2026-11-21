@@ -28,8 +28,10 @@ The README leaderboard block (between the `leaderboard:start/end` markers), `ass
 
 **The one exception: `data/subscriber-rates.json`.** It is kept by hand, on purpose, and it is the
 only input on the site that is. It holds the subscriber-cost multipliers (how many API-priced
-dollars a $100-or-more plan's weekly allowance holds per dollar of fee: Claude, Claude Fable,
-OpenAI), each with the plans it covers, the measurements it rests on and their sources. They are
+dollars a $100 plan's weekly allowance holds per dollar of fee: Claude, Claude Fable, OpenAI,
+Gemini 4 Neon, Gemini 4 Carbon and Argon), each with the plans it covers, the measurements it rests
+on and their sources, and a `plan_factor` saying how much more its $200 plan holds per dollar
+(Google ×2, extrapolated; the rest ×1), with `plan_factor_basis` giving the reason. They are
 not a measurement of any run here; they are a judgment about the plans, which is why they are not
 in the generated file and why a reader can override them on the board. The board divides a run's
 generated `cost_usd` by one of them in `assets/js/subscriber.js` and nowhere else.
@@ -141,15 +143,20 @@ Run `python stamp-assets.py` locally too if you want your working copy to match 
   They ride on the cell as a plain `title` — no marker, no disclosure row, no layout cost.
 - **`subscriber_cost`** is the cost column's second reading ("Costs shown as: Subscriber cost",
   `?cost=subscriber`): `cost_usd` ÷ the run's multiplier from `data/subscriber-rates.json`, read as
-  the share of a $100-or-more plan's fee the run uses, assuming the full weekly allowance is used.
+  the share of the chosen plan's fee the run uses, assuming the full weekly allowance is used. The
+  plan setting ($100 / $200, `?plan=200`, default $100) multiplies each rate by its `plan_factor`;
+  the multiplier fields and `rate_<id>` always hold the $100 figure, and a stepped figure is marked
+  extrapolated wherever it prints.
   It is stamped on the run objects at runtime, never written to the data. Only runs whose vendor
-  AND harness match a rate get one (Anthropic in Claude Code, OpenAI in Codex CLI; a `model_prefix`
-  rate such as Fable beats the vendor's general one); every other row shows a dash and is left off
+  AND harness match a rate get one (Anthropic in Claude Code, OpenAI in Codex CLI, Gemini 4 Neon,
+  Carbon and Argon in Antigravity CLI; a `model_prefix` rate - one prefix or a list - such as Fable
+  beats the vendor's general one, and a route whose every rate names prefixes covers only those
+  models, so Gemini 4 Hydrogen shows a dash); every other row shows a dash and is left off
   the map, and the key counts them. The column keeps its `cost_usd` key, so `?sort=cost_usd` sorts
   whichever reading is on screen. A reader's own multipliers ride in the URL as `rate_<rate id>` and
   appear beside the defaults in the key and the PNG. API list price stays the default view - it is the
   measured figure, and keeps each run’s cost kind; subscriber cost is an estimate built on it. The
-  tooltip on every map also gives the share of the reference monthly plan’s week.
+  tooltip on every map also gives the share of the chosen plan’s week.
 
 The honesty apparatus *is* the product. Do not quietly simplify it away to save space.
 

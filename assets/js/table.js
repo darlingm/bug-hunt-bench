@@ -27,8 +27,8 @@ import {
   COLUMNS, GROUPS, TOTALS, fmtCost, fmtWall, fmtInt,
   barRatio, barScales, effortSuffix, effortDefKey, defHref, el, svgEl, compareRuns, sampleTitle,
   costField, columnLabel, sortField,
-} from './format.js?v=5919157f8a';
-import { runColor } from './theme.js?v=5919157f8a';
+} from './format.js?v=26319c6426';
+import { runColor } from './theme.js?v=26319c6426';
 
 const MOBILE_LABEL = {
   extras: 'Unplanted (not scored)',
@@ -272,7 +272,7 @@ function costCell(run, costMax, key) {
     role: 'cell',
     'data-label': sub ? MOBILE_LABEL.subscriber_cost : MOBILE_LABEL.cost_usd,
     title: sub && run.subscriber_cost === null && run.cost_usd !== null && run.cost_usd !== undefined
-      ? `No subscription rate for this route. Run cost: ${fmtCost(run.cost_usd, run.cost_decimals)}.` : null,
+      ? `No subscription rate for this model and harness. Run cost: ${fmtCost(run.cost_usd, run.cost_decimals)}.` : null,
   }, [
     barRow('cost', barRatio(run[key], costMax), null,
       el('span', { class: 'cost__val', text: (!sub && run.cost_estimated ? '≈' : '') + fmtCost(run[key], sub ? undefined : run.cost_decimals) })),

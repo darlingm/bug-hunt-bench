@@ -13,11 +13,11 @@ import {
   fmtDate, barRatio, barScales, effortSuffix, compareRuns, firstSentence,
   costSentence, segmentsText, runName, reportRunNotes, reportFootnotes,
   costField, columnLabel, sortField,
-} from './format.js?v=5919157f8a';
-import { scatterLayout, resolveAxis } from './scatter.js?v=5919157f8a';
-import { coverageLayout, coverageOrderNote, coverageSummaryNote, coverageColor } from './coverage.js?v=5919157f8a';
-import { runColor, activeTheme } from './theme.js?v=5919157f8a';
-import { nRuns } from './table.js?v=5919157f8a';
+} from './format.js?v=26319c6426';
+import { scatterLayout, resolveAxis } from './scatter.js?v=26319c6426';
+import { coverageLayout, coverageOrderNote, coverageSummaryNote, coverageColor } from './coverage.js?v=26319c6426';
+import { runColor, activeTheme } from './theme.js?v=26319c6426';
+import { nRuns } from './table.js?v=26319c6426';
 
 const SCALE = 2;
 const PAD = 32;

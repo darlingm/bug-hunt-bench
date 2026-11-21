@@ -4,9 +4,13 @@
 [`data/subscriber-rates.json`](../data/subscriber-rates.json); this file is the working behind them. Change
 the two together, in the same commit, or not at all.*
 
+*Updated 2026-11-20: Google's Gemini 4 rates, and the $100 / $200 plan setting.*
+
 The board's **Subscriber cost** divides a run's API cost (`cost_usd`) by its model family's
 multiplier. It allocates part of a $100-or-more subscription's fee to the run, assuming the reader
-uses the whole weekly allowance. A multiplier is
+uses the whole weekly allowance. Every multiplier is the **$100 plan's** figure; the board's plan setting
+($100 or $200) applies a rate's `plan_factor`, which says how much more its $200 plan holds per dollar
+of fee (see [The $200 setting](#the-200-setting)). A multiplier is
 
 > API-priced dollars a full weekly allowance holds ÷ the plan's weekly fee
 
@@ -18,11 +22,15 @@ Nobody publishes these allowances in dollars. Every figure below is someone's me
 API list prices, and they disagree. The defaults are a judgment across them, which is why the board lets
 a reader type their own.
 
-| Rate | Default | Covers |
-|---|---|---|
-| Claude | **×52** | Every Claude model but Fable, run in Claude Code |
-| Claude Fable | **×20** | Fable 5, 5.1, 5.2, run in Claude Code |
-| OpenAI | **×27** | Every OpenAI model, run in Codex CLI |
+| Rate | Default ($100) | On $200 | Covers |
+|---|---|---|---|
+| Claude | **×52** | ×52 | Every Claude model but Fable, run in Claude Code |
+| Claude Fable | **×20** | ×20 | Fable 5, 5.1, 5.2, run in Claude Code |
+| OpenAI | **×27** | ×27 | Every OpenAI model, run in Codex CLI |
+| Gemini Neon | **×26** | ×52, extrapolated | Gemini 4 Neon, run in Antigravity CLI |
+| Gemini Carbon/Argon | **×8.2** | ×16.4, extrapolated | Gemini 4 Carbon and Argon, run in Antigravity CLI |
+
+Gemini 4 Hydrogen has no rate and shows a dash (see [below](#gemini-4-hydrogen-left-out)).
 
 ## Where the figures come from
 
@@ -131,6 +139,80 @@ and not independently verified. Wokey's six-account sample (16×) sits well belo
 summary's tier estimates round to 22–23×; both are in the table so the spread behind the pooled figure
 stays visible. The $500 figure is extrapolated. [aiplans quota measurements](https://aiplans.dev/en/quota-bench) · [Wokey plan measurements](https://wokey.ai/coding-plan-comparison)
 
+## Google: Gemini Neon ×26, Gemini Carbon and Argon ×8.2
+
+Google publishes no absolute Antigravity quota for any plan: its pricing page says only that Ultra has
+the "Highest agent quota refreshed every 5 hours and maximum weekly limits". All Gemini models draw on
+one Antigravity Gemini pool, but not at the same rate per API dollar, so Google gets a rate per model
+group rather than one for the vendor.
+
+| Source | Plan | Model | Measured | API value a week | Multiple |
+|---|---|---|---|---|---|
+| [Model Prices](https://github.com/wakamex/model-prices/blob/main/data/quota_rates.toml) (four runs of one fixed task at `high`, pool idle before each: $6.00 a point every time) | Ultra $100 | Neon | 2026-11-19 | $600 | **26×** |
+| Model Prices (non-negative least-squares fit of the weekly pool's 6-hour steps, 1–19 Nov, $350 of usage, fit explains 99.3%) | Ultra $100 | Carbon + Argon | 2026-11-19 | $190 | **8.2×** |
+| — Argon alone (90% interval $1.79–2.02 a point) | Ultra $100 | Argon | | $192 | 8.3× |
+| — Carbon alone ($1.81–1.93 a point) | Ultra $100 | Carbon | | $184 | 8.0× |
+| — two controlled Carbon runs at `high` ($2.00 a point each) | Ultra $100 | Carbon | 2026-11-19 | $200 | 8.7× |
+| Model Prices (fit, $78 of usage, 90% interval $5.94–17.30 a point) | Ultra $100 | Gemini 3.8 Flash | 2026-11-19 | $717 | 31× (26–75×) |
+
+A Model Prices point is 1% of the weekly quota, so a full week holds 100 × the dollars per point. Model
+Prices converts months at 4.348 weeks; this file uses 12/52, which moves a multiple by under 1%.
+
+**Corroboration.** A separate Ultra $100 account on the Google AI forum
+([post #10](https://discuss.ai.google.dev/t/gemini-4-argon-draws-antigravity-quota-at-3x-gemini-3-8-flash-per-published-dollar-clean-a-b-same-bucket/196351/10),
+2026-11-13; single-turn prompts, no cache reads) found Argon and Carbon draw quota at **3.00×** Gemini 3.8
+Flash per published dollar, and Hydrogen at 1.00×, in both the 5-hour and the weekly bucket. Model Prices'
+Flash and Carbon/Argon figures give about 3.8×, inside Flash's wide interval. The forum post does not
+cover Neon. No Google staff reply is visible.
+
+**Weaknesses, stated in the JSON's basis too.** Both measurements are one account each. Model Prices' Neon
+task is a short uncached prompt; these runs are cache-heavy, which on Claude earns more API dollars per
+point of allowance, so ×26 may understate Neon here. The Carbon/Argon fit is on the account's ordinary
+traffic, whose cache share is not published.
+
+**The December price change.** Carbon and Argon are on introductory API prices, $2 input, $0.10 cached,
+$10 output per million, through 30 November 2026, and $4 / $0.20 / $20 from 1 December
+([Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing)). These runs are costed at the
+introductory rate ([`results/waves.md`](../results/waves.md)), and ×8.2 is per introductory dollar. If the
+runs are ever re-costed at the new price, the multiplier has to roughly double in the same edit, unless a
+new measurement says Google changed the quota draw as well. Neon and Hydrogen have no announced change.
+
+**Left out.** [ModelDial](https://modeldial.com/en/subscriptions?currency=USD&period=week&plan_model=gemini-4-neon&view=model)
+gives Neon on Ultra 5× as $600.74 a week, which is Model Prices' $6.00 × 100, and its Ultra 20× column is
+four times its 5× column: derived, not a second measurement. [Priors](https://www.mypriors.com/benchmarks/bughunt)
+says Neon xhigh costs "$0.96 per task" on Ultra 20× against $46 at API prices (about 48×), with no method
+shown. An [AICodeKing post](https://x.com/aicodeking/status/2123289006955725206) puts the quota at "about
+$1200 of API Value weekly" across Carbon, Neon and Hydrogen, with no plan tier (26× on Ultra $200, 52× on
+$100) and no method; the post could not be read in full.
+
+### Gemini 4 Hydrogen, left out
+
+The forum test puts Hydrogen at the same quota per published dollar as Gemini 3.8 Flash. Model Prices'
+Flash rate spans 26–75× at 90%, and before 12 October the same account measured Flash at about $1.20 a
+point, a sixfold move by 21 October. A rate on that would rest on a proxy with a threefold interval, so
+Hydrogen shows a dash until someone measures it.
+
+## The $200 setting
+
+Every multiplier above is the $100 plan's. The board's plan setting can show a $200 plan instead; each
+rate's `plan_factor` says how many times more API value its $200 plan holds per dollar of fee.
+
+| Rate | $100 plan | $200 plan | Factor | Why |
+|---|---|---|---|---|
+| Claude, Fable | Max $100 | Ultra $200 | 1 | The working capacities above, $1,200 and $2,400 a week, are twice for twice the fee |
+| OpenAI | Pro $100 | Pro $200 | 1 | ×27 is already a pooled figure across Pro $100, $200 and $500 |
+| Google | Ultra $100 (5× Pro) | Ultra $200 (20× Pro) | **2** | Four times the quota for twice the fee. No $200 account has been measured; extrapolated |
+
+Google's step needs its own caveat. [Google One's plan page](https://one.google.com/about/google-ai-plans)
+says, in text read directly on 2026-11-20, that Ultra has "5x higher usage limits in Gemini than the AI Pro
+plan". The 20× for the $200 tier is in the page's comparison table as reported by guides such as
+[toolcolumn](https://www.toolcolumn.com/learn/antigravity-usage-limits-by-plan); that part of the page was
+not read verbatim here. Neither says in so many words that Antigravity's own quota scales by the same
+multiples.
+
+The tooltip's share of a week follows the plan too. On $200 a Claude run uses half the share of a week it
+uses on $100, and a Google run uses a quarter.
+
 ## What would change a figure
 
 - **mulletiq's full measured week** (planned for 19–26 November 2026) — the first Fable reading longer
@@ -145,6 +227,12 @@ stays visible. The $500 figure is extrapolated. [aiplans quota measurements](htt
   point of allowance than a GPT-6 run (inventivehq), and nobody has published how much allowance GPT-6
   Luna uses per dollar. The board applies one figure per family; a published per-model weight would be a
   reason to split one.
+- **A measured Ultra $200 account.** The ×2 step for Google is Google's stated 5× / 20× ratio, not a
+  measurement.
+- **Gemini on cache-heavy work, and a second Neon account.** Both Google figures are one account each,
+  and the Neon one is a short uncached task.
+- **1 December 2026**, when Carbon and Argon leave introductory pricing (above).
+- **A direct Hydrogen measurement** would give it a rate.
 - **Any vendor added.** A new rate needs its own source table here before it goes in the JSON.
 
 ## The sources
@@ -171,3 +259,14 @@ stays visible. The $500 figure is extrapolated. [aiplans quota measurements](htt
 - Wokey: [weekly plan measurements](https://wokey.ai/coding-plan-comparison) (data of 2026-11-16);
   aiplans: [quota measurements](https://aiplans.dev/en/quota-bench) (Pro $200 verified 2026-10-30)
 - Via the 18 November research summary, not re-read: AI Coding Daily, SemiAnalysis, BenchLeader, Extra Headroom
+- Model Prices: [`data/quota_rates.toml`](https://github.com/wakamex/model-prices/blob/main/data/quota_rates.toml)
+  (read 2026-11-20; Google entries measured 2026-11-19)
+- Google AI forum: [Argon draws Antigravity quota at 3x Gemini 3.8 Flash per published dollar, post #10](https://discuss.ai.google.dev/t/gemini-4-argon-draws-antigravity-quota-at-3x-gemini-3-8-flash-per-published-dollar-clean-a-b-same-bucket/196351/10)
+  (2026-11-13)
+- Google: [Antigravity pricing](https://antigravity.google/pricing/) and
+  [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) (read 2026-11-20; Carbon and Argon
+  "$2.00 through November 30, 2026. $4.00 starting December 1, 2026." for input); Google One:
+  [Google AI plans](https://one.google.com/about/google-ai-plans) (read 2026-11-20, partly; see
+  [The $200 setting](#the-200-setting)). The $99.99 / $199.99 prices and the 20× tier are as
+  [toolcolumn](https://www.toolcolumn.com/learn/antigravity-usage-limits-by-plan) reports them; the
+  Antigravity pricing page itself shows neither

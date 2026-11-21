@@ -1,8 +1,9 @@
 {
-  "_about": "KEPT BY HAND - the one input on this site that is not generated. Each multiplier is the API-priced usage a $100-or-more plan's weekly allowance holds, per dollar of the plan's weekly fee. The board divides a run's generated cost_usd by it and calls the result subscriber cost. Change a multiplier only with a source, and update as_of with it. The working behind every figure is in docs/subscriber-rates.md; change the two together. See CLAUDE.md.",
-  "as_of": "2026-11-18",
+  "_about": "KEPT BY HAND - the one input on this site that is not generated. Each multiplier is the API-priced usage a $100 plan's weekly allowance holds, per dollar of the plan's weekly fee; a rate whose $200 plan holds more per dollar says by how much in plan_factor, with its reason. The board divides a run's generated cost_usd by it and calls the result subscriber cost. Change a multiplier only with a source, and update as_of with it. The working behind every figure is in docs/subscriber-rates.md; change the two together. See CLAUDE.md.",
+  "as_of": "2026-11-20",
   "reference_plan_usd_month": 100,
-  "definition": "Subscriber cost allocates part of a $100+/month plan fee to a run, assuming you use the full weekly allowance. It is the run's API cost divided by the multiplier for its model family.",
+  "plans_usd_month": [100, 200],
+  "definition": "Subscriber cost allocates part of a monthly plan fee to a run, assuming you use the full weekly allowance. It is the run's API cost divided by the multiplier for its model family on that plan.",
   "rates": [
     {
       "id": "claude",
@@ -18,7 +19,9 @@
         { "title": "Theo Browne: three Ultra accounts run to zero, about $2,200 a week", "url": "https://x.com/theo/status/2104683186215363058" },
         { "title": "mulletiq: Claude Fable 5.2 on Max and Ultra, measured", "url": "https://mulletiq.com/blog/claude-fable-5-2-usage-limits" },
         { "title": "Anthony Richter: the order you burn your Claude limits in", "url": "https://anthonyrichter.com/the-order-you-burn-your-claude-limits/" }
-      ]
+      ],
+      "plan_factor": { "200": 1 },
+      "plan_factor_basis": "Ultra $200 holds twice Max $100's weekly allowance for twice the fee, so the multiplier is the same on both."
     },
     {
       "id": "fable",
@@ -34,7 +37,9 @@
         { "title": "Anthropic Help Center: Claude Fable on your plan", "url": "https://support.claude.com/en/articles/15424964-claude-fable-5-on-your-plan" },
         { "title": "mulletiq: Claude Fable 5.2 on Max and Ultra, measured", "url": "https://mulletiq.com/blog/claude-fable-5-2-usage-limits" },
         { "title": "Anthony Richter: the order you burn your Claude limits in", "url": "https://anthonyrichter.com/the-order-you-burn-your-claude-limits/" }
-      ]
+      ],
+      "plan_factor": { "200": 1 },
+      "plan_factor_basis": "Ultra $200 holds twice Max $100's weekly allowance for twice the fee, so the multiplier is the same on both."
     },
     {
       "id": "openai",
@@ -50,15 +55,54 @@
         { "title": "aiplans Pro $200 quota measurement and workload", "url": "https://aiplans.dev/en/quota-bench" },
         { "title": "Wokey's weekly plan measurements", "url": "https://wokey.ai/coding-plan-comparison" },
         { "title": "OpenAI Help Center on Pro tiers and the October allowance change", "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers" }
+      ],
+      "plan_factor": { "200": 1 },
+      "plan_factor_basis": "The figure is already pooled across Pro $100, $200 and $500."
+    },
+    {
+      "id": "gemini_neon",
+      "label": "Gemini Neon",
+      "name": "Gemini 4 Neon",
+      "vendor": "Google",
+      "harness": "Antigravity CLI",
+      "model_prefix": ["Gemini 4 Neon"],
+      "multiplier": 26,
+      "plans": "Google AI Ultra $100, measured; Ultra $200 at twice the figure",
+      "basis": "Model Prices read the Antigravity Gemini quota before and after four runs of one fixed task on Gemini 4 Neon at high, on one Ultra $100 account on 19 November: $6.00 of API-priced usage per point of the weekly quota each time, so $600 a full week holds, 26 times the weekly fee. The task is a short uncached prompt; cache-heavy work such as these runs may buy more per point. It is one account.",
+      "plan_factor": { "200": 2 },
+      "plan_factor_basis": "Google sells Ultra at $100 with 5x the AI Pro plan's Gemini usage limits and at $200 with 20x, as its plan comparison and the guides that report it give them, so the $200 tier holds four times the quota for twice the fee. Google does not say in so many words that the Antigravity quota scales the same way, and nobody has published a measurement of a $200 account; the doubling is extrapolated.",
+      "sources": [
+        { "title": "Model Prices: subscription quota rates, measured", "url": "https://github.com/wakamex/model-prices/blob/main/data/quota_rates.toml" },
+        { "title": "Google One: Google AI plans compared", "url": "https://one.google.com/about/google-ai-plans" },
+        { "title": "toolcolumn: Antigravity limits by plan", "url": "https://www.toolcolumn.com/learn/antigravity-usage-limits-by-plan" }
+      ]
+    },
+    {
+      "id": "gemini_carbon",
+      "label": "Gemini Carbon/Argon",
+      "name": "Gemini 4 Carbon and Argon",
+      "vendor": "Google",
+      "harness": "Antigravity CLI",
+      "model_prefix": ["Gemini 4 Carbon", "Gemini 4 Argon"],
+      "multiplier": 8.2,
+      "plans": "Google AI Ultra $100, measured; Ultra $200 at twice the figure",
+      "basis": "Model Prices fitted one Ultra $100 account's weekly Antigravity Gemini quota against $350 of Argon and Carbon usage from 1 to 19 November: Argon $1.92 a point, Carbon $1.84, $1.90 for the two together, so $190 a full week holds, 8.2 times the weekly fee. Two controlled Carbon runs on 19 November gave $2.00 a point. A separate Ultra $100 account on the Google AI forum found Carbon and Argon draw quota at three times Gemini 3.8 Flash per published dollar, which agrees. The figure is per dollar at the introductory API price these runs are costed at ($2 input, $10 output per million); that price doubles on 1 December 2026, and runs costed at the new price would need about twice the multiplier.",
+      "plan_factor": { "200": 2 },
+      "plan_factor_basis": "Google sells Ultra at $100 with 5x the AI Pro plan's Gemini usage limits and at $200 with 20x, as its plan comparison and the guides that report it give them, so the $200 tier holds four times the quota for twice the fee. Google does not say in so many words that the Antigravity quota scales the same way, and nobody has published a measurement of a $200 account; the doubling is extrapolated.",
+      "sources": [
+        { "title": "Model Prices: subscription quota rates, measured", "url": "https://github.com/wakamex/model-prices/blob/main/data/quota_rates.toml" },
+        { "title": "Google AI forum: Argon draws Antigravity quota at 3x Gemini 3.8 Flash per published dollar", "url": "https://discuss.ai.google.dev/t/gemini-4-argon-draws-antigravity-quota-at-3x-gemini-3-8-flash-per-published-dollar-clean-a-b-same-bucket/196351/10" },
+        { "title": "Gemini API pricing", "url": "https://ai.google.dev/gemini-api/docs/pricing" },
+        { "title": "Google One: Google AI plans compared", "url": "https://one.google.com/about/google-ai-plans" }
       ]
     }
   ],
   "caveats": [
     "It is an estimate built on an estimate. The run's dollar figure is already a list-rate estimate, and each multiplier is a judgment across a handful of published measurements that disagree: for Claude Ultra alone they run from 34 to 74 times the fee, about 2.2-fold. If you trust a different source, change the multipliers on the board; the link carries your figures.",
     "It assumes you use the whole weekly allowance. A run that fits within your remaining allowance adds $0 to your bill. If you choose to continue on paid credits, the provider's credit pricing applies to the overage.",
-    "One multiplier per family. Before the October change a GPT-5.6 run bought about 1.6 times more API value per point of allowance than a GPT-6 run, nobody has published how much allowance GPT-6 Luna uses per dollar, and Fable 5.1 burned faster than Fable 5.2 on the one account that measured both. The board applies one figure per family anyway.",
+    "One multiplier per family, with Google's split by model because its quota is measured to differ about threefold between Neon and Carbon or Argon. Before the October change a GPT-5.6 run bought about 1.6 times more API value per point of allowance than a GPT-6 run, nobody has published how much allowance GPT-6 Luna uses per dollar, and Fable 5.1 burned faster than Fable 5.2 on the one account that measured both. Gemini 4 Hydrogen has no rate yet: one forum test found it draws quota like Gemini 3.8 Flash, whose measured rate spans about 26 to 75 times.",
     "Cache-heavy agentic work, which is what these runs are, earns a lot of API dollars for little allowance, so measurements taken on it come out higher than measurements taken on lighter, more varied traffic.",
-    "The board estimates what comparable API usage would represent on a subscription. It applies the multipliers to Anthropic models run in Claude Code and OpenAI models run in Codex CLI. Other routes show a dash. The comparison covers individual plans at $100/month and above.",
-    "Plans change, and an allowance can be shared. Anthropic changed its limits on 30 October 2026 and OpenAI its Pro allowances on 29 October. On ChatGPT Plus and Pro, Codex already shares one allowance with ChatGPT Work, Word, Excel and PowerPoint, so the OpenAI figure assumes all of it goes to Codex; ChatGPT conversations reportedly join that pool in December. These figures are as of the date above."
+    "The board estimates what comparable API usage would represent on a subscription. It applies the multipliers to Anthropic models run in Claude Code, OpenAI models run in Codex CLI, and Gemini 4 Neon, Carbon and Argon run in Antigravity CLI. Other routes show a dash. The comparison covers individual plans at $100/month and above; the plan setting picks $100 or $200, and only Google's figures move with it.",
+    "Plans change, and an allowance can be shared. Anthropic changed its limits on 30 October 2026, OpenAI its Pro allowances on 29 October, and Google's quota for Gemini 3.8 Flash moved about sixfold in mid-October. On ChatGPT Plus and Pro, Codex already shares one allowance with ChatGPT Work, Word, Excel and PowerPoint, so the OpenAI figure assumes all of it goes to Codex; ChatGPT conversations reportedly join that pool in December. These figures are as of the date above."
   ]
 }
