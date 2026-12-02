@@ -1,6 +1,6 @@
 {
   "_about": "KEPT BY HAND - the one input on this site that is not generated. Each multiplier is the API-priced usage a $100 plan's weekly allowance holds, per dollar of the plan's weekly fee; a rate whose $200 plan holds more per dollar says by how much in plan_factor, with its reason. The board divides a run's generated cost_usd by it and calls the result subscriber cost. Change a multiplier only with a source, and update as_of with it. The working behind every figure is in docs/subscriber-rates.md; change the two together. See CLAUDE.md.",
-  "as_of": "2026-11-20",
+  "as_of": "2026-11-28",
   "reference_plan_usd_month": 100,
   "plans_usd_month": [100, 200],
   "definition": "Subscriber cost allocates part of a monthly plan fee to a run, assuming you use the full weekly allowance. It is the run's API cost divided by the multiplier for its model family on that plan.",
@@ -47,17 +47,17 @@
       "name": "OpenAI",
       "vendor": "OpenAI",
       "harness": "Codex CLI",
-      "multiplier": 27,
-      "plans": "ChatGPT Pro $100, $200 and $500",
-      "basis": "On 29 October 2026 OpenAI doubled the Codex allowance on Pro $100 and $500 and matched the lower Pro $200 allowance to the higher one. InventiveHQ's Codex session logs measured Pro $100 at $330 to $380 a week before that change; doubled, that projects to about 29 to 33 times the weekly fee. On Pro $200, aiplans measured about 26.5 times after the change on one input-heavy Astra workload (conditional: the plan upgrade it relied on is user-reported), and Wokey's six-account sample of 16 November about 16 times. The board uses 27 as a pooled estimate across the three Pro tiers; the $500 tier is extrapolated.",
+      "multiplier": 21,
+      "plans": "ChatGPT Pro $100 (measured), $200 and $500 (extrapolated)",
+      "basis": "The third-party research behind the earlier 27× estimate predates a later reduction to the Codex allowance. On 28 November 2026, a test on one $100 Pro account after the reduction measured $4.80 to $4.87 of API-priced GPT-6.2 Sol usage per percentage point of weekly allowance at standard prices. That projects to $480 to $487 per week, or 20.8 to 21.1 times the weekly fee. Cached input used about 5% of the allowance per uncached input token and output used about five times as much, consistent with the standard API price ratios. The board rounds to 21 and uses it across OpenAI models in Codex CLI.",
       "sources": [
-        { "title": "inventivehq: Codex subscription usage, measured", "url": "https://inventivehq.com/blog/codex-subscription-usage-measured" },
-        { "title": "aiplans Pro $200 quota measurement and workload", "url": "https://aiplans.dev/en/quota-bench" },
-        { "title": "Wokey's weekly plan measurements", "url": "https://wokey.ai/coding-plan-comparison" },
-        { "title": "OpenAI Help Center on Pro tiers and the October allowance change", "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers" }
+        { "title": "Codex weekly quota experiment, 28 November (method and results)", "url": "/docs/subscriber-rates.md" },
+        { "title": "Earlier Codex subscription measurements from InventiveHQ", "url": "https://inventivehq.com/blog/codex-subscription-usage-measured" },
+        { "title": "Earlier Pro $200 quota measurement from aiplans", "url": "https://aiplans.dev/en/quota-bench" },
+        { "title": "Earlier weekly plan measurements from Wokey", "url": "https://wokey.ai/coding-plan-comparison" }
       ],
       "plan_factor": { "200": 1 },
-      "plan_factor_basis": "The figure is already pooled across Pro $100, $200 and $500."
+      "plan_factor_basis": "The board applies the $100 measurement to $200 and $500, assuming the allowance scales with the fee."
     },
     {
       "id": "gemini_neon",
@@ -98,11 +98,11 @@
     }
   ],
   "caveats": [
-    "It is an estimate built on an estimate. The run's dollar figure is already a list-rate estimate, and each multiplier is a judgment across a handful of published measurements that disagree: for Claude Ultra alone they run from 34 to 74 times the fee, about 2.2-fold. If you trust a different source, change the multipliers on the board; the link carries your figures.",
+    "Subscriber cost combines the run's dollar figure with an estimated plan multiplier. Published measurements can disagree: for Claude Ultra alone they run from 34 to 74 times the fee, about 2.2-fold. You can change the multipliers on the board and share your figures in the link.",
     "It assumes you use the whole weekly allowance. A run that fits within your remaining allowance adds $0 to your bill. If you choose to continue on paid credits, the provider's credit pricing applies to the overage.",
     "One multiplier per family, with Google's split by model because its quota is measured to differ about threefold between Neon and Carbon or Argon. Before the October change a GPT-5.6 run bought about 1.6 times more API value per point of allowance than a GPT-6 run, nobody has published how much allowance GPT-6 Luna uses per dollar, and Fable 5.1 burned faster than Fable 5.2 on the one account that measured both. Gemini 4 Hydrogen has no rate yet: one forum test found it draws quota like Gemini 3.8 Flash, whose measured rate spans about 26 to 75 times.",
-    "Cache-heavy agentic work, which is what these runs are, earns a lot of API dollars for little allowance, so measurements taken on it come out higher than measurements taken on lighter, more varied traffic.",
+    "The mix of cached input, uncached input and output can change how much API-priced usage a plan covers when its quota weights differ from API prices. In the GPT-6.2 Sol test, the cache discount followed the standard API price ratio, so the estimated multiplier was similar across token mixes.",
     "The board estimates what comparable API usage would represent on a subscription. It applies the multipliers to Anthropic models run in Claude Code, OpenAI models run in Codex CLI, and Gemini 4 Neon, Carbon and Argon run in Antigravity CLI. Other routes show a dash. The comparison covers individual plans at $100/month and above; the plan setting picks $100 or $200, and only Google's figures move with it.",
-    "Plans change, and an allowance can be shared. Anthropic changed its limits on 30 October 2026, OpenAI its Pro allowances on 29 October, and Google's quota for Gemini 3.8 Flash moved about sixfold in mid-October. On ChatGPT Plus and Pro, Codex already shares one allowance with ChatGPT Work, Word, Excel and PowerPoint, so the OpenAI figure assumes all of it goes to Codex; ChatGPT conversations reportedly join that pool in December. These figures are as of the date above."
+    "Plans change, and an allowance can be shared. Anthropic changed its limits on 30 October 2026, OpenAI increased its Pro allowances on 29 October and later reduced the Codex allowance, and Google's quota for Gemini 3.8 Flash moved about sixfold in mid-October. On ChatGPT Plus and Pro, Codex shares an allowance with ChatGPT Work, Word, Excel and PowerPoint. The OpenAI figure assumes it all goes to Codex. ChatGPT conversations reportedly join that pool in December."
   ]
 }

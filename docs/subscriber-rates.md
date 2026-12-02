@@ -6,6 +6,8 @@ the two together, in the same commit, or not at all.*
 
 *Updated 2026-11-20: Google's Gemini 4 rates, and the $100 / $200 plan setting.*
 
+*OpenAI's default now uses the 2026-11-28 Codex quota measurement.*
+
 The board's **Subscriber cost** divides a run's API cost (`cost_usd`) by its model family's
 multiplier. It allocates part of a $100-or-more subscription's fee to the run, assuming the reader
 uses the whole weekly allowance. Every multiplier is the **$100 plan's** figure; the board's plan setting
@@ -26,7 +28,7 @@ a reader type their own.
 |---|---|---|---|
 | Claude | **×52** | ×52 | Every Claude model but Fable, run in Claude Code |
 | Claude Fable | **×20** | ×20 | Fable 5, 5.1, 5.2, run in Claude Code |
-| OpenAI | **×27** | ×27 | Every OpenAI model, run in Codex CLI |
+| OpenAI | **×21** | ×21, extrapolated | Every OpenAI model, run in Codex CLI |
 | Gemini Neon | **×26** | ×52, extrapolated | Gemini 4 Neon, run in Antigravity CLI |
 | Gemini Carbon/Argon | **×8.2** | ×16.4, extrapolated | Gemini 4 Carbon and Argon, run in Antigravity CLI |
 
@@ -113,7 +115,28 @@ applies.
 Fable 5, 5.1 and 5.2 rows and treats Fable as one family: the 5.1 reading says it burned faster than 5.2,
 but that is one account, and a per-version split would rest on a single number.
 
-## OpenAI ×27
+## OpenAI ×21
+
+OpenAI reduced the Codex allowance after the third-party research behind the previous **×27** default.
+On 28 November 2026, after the reduction, we measured the weekly quota on one ChatGPT Pro $100 account
+using GPT-6.2 Sol at low effort and standard speed. The test crossed five percentage points on the
+weekly meter, including a one-point calibration. Cold input, cached input and output were tested in
+separate phases, with short uncached requests to locate meter boundaries for the warm and output phases.
+
+| Token type | Approximate tokens per 1% of allowance | Standard API price per million | API value per 1% |
+|---|---:|---:|---:|
+| Uncached input | 2.40 million | $2.00 | $4.80 |
+| Cached input | 48.69 million | $0.10 | $4.87 |
+| Output, including reasoning | 0.48 million | $10.00 | $4.83 |
+
+The measured quota weights were about 0.049× for cached input and 4.96× for output relative to uncached
+input, consistent with standard API pricing. The three phases imply roughly **$480–487 per week** at
+those prices. Dividing by the $23.08 weekly fee yields **20.8–21.1×**, rounded to **21×** on the board.
+The warm phase used a roughly 400K-token prefix, and the calculation valued all tokens at standard API
+prices. A run whose API estimate includes long-context premiums can therefore have a different implied
+multiple. Applying 21× to other OpenAI models and to the $200 and $500 plans is an extrapolation.
+
+### Earlier third-party measurements
 
 On 29 October 2026 OpenAI doubled the Codex allowance on Pro $100 and Pro $500. Pro $200
 subscribers who had the lower allowance moved to the higher limit. [OpenAI's Pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers)
@@ -131,13 +154,10 @@ subscribers who had the lower allowance moved to the higher limit. [OpenAI's Pro
 | aiplans (one input-heavy Astra test) | Pro $200 | 30 Oct | $1,222 | 26.5× |
 | Equal-source average of the research summary | Pro $100 / $200 / $500 | after | $495 / $1,036 / $2,702 | 21 / 22 / 23× |
 
-The board uses **27** as a pooled assumption for Pro $100, $200 and $500. It leans on the one direct
-log measurement: InventiveHQ measured Pro $100 at $330–380 a week before the change, which projects to
-29–33× once doubled. aiplans' post-change Pro $200 result (26.5×) corroborates it, conditionally: it is
-a single input-heavy Astra workload, and aiplans notes the plan upgrade it relied on is user-reported
-and not independently verified. Wokey's six-account sample (16×) sits well below, and the research
-summary's tier estimates round to 22–23×; both are in the table so the spread behind the pooled figure
-stays visible. The $500 figure is extrapolated. [aiplans quota measurements](https://aiplans.dev/en/quota-bench) · [Wokey plan measurements](https://wokey.ai/coding-plan-comparison)
+The old **27×** estimate leaned on InventiveHQ's projected 29–33× for Pro $100 after the October
+increase and aiplans' 26.5× result for Pro $200. The aiplans result was from one input-heavy Astra
+workload, with the plan upgrade reported by the user. Wokey's six-account sample measured 16×.
+[aiplans quota measurements](https://aiplans.dev/en/quota-bench) · [Wokey plan measurements](https://wokey.ai/coding-plan-comparison)
 
 ## Google: Gemini Neon ×26, Gemini Carbon and Argon ×8.2
 
@@ -200,7 +220,7 @@ rate's `plan_factor` says how many times more API value its $200 plan holds per 
 | Rate | $100 plan | $200 plan | Factor | Why |
 |---|---|---|---|---|
 | Claude, Fable | Max $100 | Ultra $200 | 1 | The working capacities above, $1,200 and $2,400 a week, are twice for twice the fee |
-| OpenAI | Pro $100 | Pro $200 | 1 | ×27 is already a pooled figure across Pro $100, $200 and $500 |
+| OpenAI | Pro $100 | Pro $200 | 1 | ×21 was measured on Pro $100 and assumes the allowance scales with the fee |
 | Google | Ultra $100 (5× Pro) | Ultra $200 (20× Pro) | **2** | Four times the quota for twice the fee. No $200 account has been measured; extrapolated |
 
 Google's step needs its own caveat. [Google One's plan page](https://one.google.com/about/google-ai-plans)
@@ -217,11 +237,11 @@ uses on $100, and a Google run uses a quarter.
 
 - **mulletiq's full measured week** (planned for 19–26 November 2026) — the first Fable reading longer
   than one day. If it lands well outside 2–2.5×, revisit ×20.
-- **Additional post-change Codex measurements**, particularly on Pro $100 and $500, would reduce
-  reliance on tier scaling and allow a check on the pooled rate.
+- **Additional post-reduction Codex measurements**, particularly on Pro $200 and $500, would test
+  whether the allowance scales with the fee. Other models would test how broadly the Sol result applies.
 - **OpenAI's shared allowance.** On Plus and Pro, Codex already shares one agentic allowance with ChatGPT
   Work, Word, Excel and PowerPoint ([OpenAI on credits](https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans)),
-  so a subscriber who uses those too has less of it for Codex; the ×27 assumes it all goes to Codex.
+  so a subscriber who uses those too has less of it for Codex. The ×21 assumes it all goes to Codex.
   ChatGPT conversations reportedly join a shared pool in December 2026, which could shrink it further.
 - **Generation and model weights.** Before the change a GPT-5.6 run bought about 1.6× more API value per
   point of allowance than a GPT-6 run (inventivehq), and nobody has published how much allowance GPT-6
