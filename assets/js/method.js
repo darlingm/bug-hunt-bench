@@ -8,10 +8,10 @@
    straight at them: a reader who clicks "cost tag" under the table should land
    on that definition, not at the top of this page. */
 
-import { glossaryTerm, fmtDate, el } from './format.js?v=26319c6426';
-import { initTheme } from './theme.js?v=26319c6426';
-import './nav.js?v=26319c6426';
-import { loadSubscriberRates } from './subscriber.js?v=26319c6426';
+import { glossaryTerm, fmtDate, el } from './format.js?v=c6d89cfeb1';
+import { initTheme } from './theme.js?v=c6d89cfeb1';
+import './nav.js?v=c6d89cfeb1';
+import { loadSubscriberRates } from './subscriber.js?v=c6d89cfeb1';
 
 const $ = (id) => document.getElementById(id);
 

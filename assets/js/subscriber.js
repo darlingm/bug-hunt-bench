@@ -3,7 +3,7 @@
 
    Most readers of this board pay a flat subscription, not list rates, and a
    subscription's weekly allowance holds many times its fee in API-priced usage
-   - about 52 times for Claude, 27 for OpenAI - so a list-rate dollar figure
+   - about 52 times for Claude, and 16–49 for measured OpenAI models - so a list-rate dollar figure
    ranks two subscriptions against each other wrongly. This is the other
    reading of the same column: the run's cost_usd divided by its plan's
    multiplier, the share of the fee the run uses.
@@ -25,7 +25,7 @@
    `subscriber_cost`, and a run with no subscription rate carries null, which
    every view already knows how to show as a dash. */
 
-import { el, fmtDate } from './format.js?v=26319c6426';
+import { el, fmtDate } from './format.js?v=c6d89cfeb1';
 
 /** An unavailable or incomplete rates file leaves both pages usable in API mode. */
 export async function loadSubscriberRates() {

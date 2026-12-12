@@ -6,7 +6,7 @@ the two together, in the same commit, or not at all.*
 
 *Updated 2026-11-20: Google's Gemini 4 rates, and the $100 / $200 plan setting.*
 
-*OpenAI's default now uses the 2026-11-28 Codex quota measurement.*
+*Updated 2026-12-11: measured Astra 6.3 and Astra 6.2 separately. OpenAI's fallback remains the November 28 Sol measurement.*
 
 The board's **Subscriber cost** divides a run's API cost (`cost_usd`) by its model family's
 multiplier. It allocates part of a $100-or-more subscription's fee to the run, assuming the reader
@@ -28,7 +28,9 @@ a reader type their own.
 |---|---|---|---|
 | Claude | **×52** | ×52 | Every Claude model but Fable, run in Claude Code |
 | Claude Fable | **×20** | ×20 | Fable 5, 5.1, 5.2, run in Claude Code |
-| OpenAI | **×21** | ×21, extrapolated | Every OpenAI model, run in Codex CLI |
+| OpenAI Astra 6.3 | **×49** | ×49, extrapolated | GPT-6.3 Astra, run in Codex CLI |
+| OpenAI Astra 6.2 | **×16** | ×16, extrapolated | GPT-6.2 Astra, run in Codex CLI |
+| OpenAI Sol/fallback | **×21** | ×21, extrapolated | GPT-6.2 Sol measured; other OpenAI Codex CLI models without a specific rate are extrapolated |
 | Gemini Neon | **×26** | ×52, extrapolated | Gemini 4 Neon, run in Antigravity CLI |
 | Gemini Carbon/Argon | **×8.2** | ×16.4, extrapolated | Gemini 4 Carbon and Argon, run in Antigravity CLI |
 
@@ -134,7 +136,37 @@ input, consistent with standard API pricing. The three phases imply roughly **$4
 those prices. Dividing by the $23.08 weekly fee yields **20.8–21.1×**, rounded to **21×** on the board.
 The warm phase used a roughly 400K-token prefix, and the calculation valued all tokens at standard API
 prices. A run whose API estimate includes long-context premiums can therefore have a different implied
-multiple. Applying 21× to other OpenAI models and to the $200 and $500 plans is an extrapolation.
+multiple. Applying 21× to other OpenAI models without a specific rate and to the $200 and $500 plans is an extrapolation.
+
+### OpenAI Astra measurements
+
+On December 11, 2026, a separate single-account experiment measured both Astra models on the same
+ChatGPT Pro $100 Codex subscription, Low effort and Standard speed, using CLI 0.177.1. A Python
+driver used small uncached probes to locate meter boundaries and counted server-reported fresh,
+cached and output tokens. The seven-day reset timestamp did not change and the test arms did not
+overlap. All calls stayed below the short-context threshold and are valued at **$8 fresh, $0.40
+cached and $40 output per million** using [OpenAI API list prices](https://developers.openai.com/api/docs/pricing).
+These were subscription calls, not API charges.
+
+| Model and workload | Remaining meter (after anchor) | API value in measured interval | Implied weekly API equivalent | Pro $100 multiple |
+|---|---|---:|---:|---:|
+| GPT-6.3 Astra, all measured mixes | 52% → 47% | $56.50 over 5 points | **$1,130** ($1,125–$1,137) | **49.0×** |
+| GPT-6.3 Astra, first two fresh-heavy points | 52% → 50% | $22.54 over 2 points | $1,127 ($1,113–$1,143) | 48.8× |
+| GPT-6.2 Astra, fresh-heavy | 46% → 44% | $7.45 over 2 points | **$373** ($363–$382) | **16.1×**, rounded to 16× |
+
+The brackets address whole-percent meter rounding using the calls that crossed the starting and
+ending boundaries. They are not confidence intervals across accounts or workloads. The 6.3 test's
+cache-heavy mix (38% of its API value in cache) came to $11.28 for a point; its output-heavy mix
+(42% of its API value in output) came to $11.36. These mixed checks agree with fresh input
+without establishing exact, independent per-token weights. The 6.2 test isolated fresh input,
+not separate cache and output rates.
+
+On matched fresh-input work, **6.3 held 3.03× the API value of 6.2 Astra** (roughly 2.91–3.15×
+from crossing-call bounds). That is consistent with
+[OpenAI’s 3× launch claim](https://openai.com/index/introducing-gpt-6-3-astra/), which compares
+Astra with Astra, not with 6.2 Sol. The board rounds the measured Astra values to 49× and 16×,
+respectively. At full use those are about 98.0% and 93.8% effective savings, not discounts on API or
+overage billing. The other Pro tiers and inference-effort settings remain extrapolated.
 
 ### Earlier third-party measurements
 
@@ -220,7 +252,7 @@ rate's `plan_factor` says how many times more API value its $200 plan holds per 
 | Rate | $100 plan | $200 plan | Factor | Why |
 |---|---|---|---|---|
 | Claude, Fable | Max $100 | Ultra $200 | 1 | The working capacities above, $1,200 and $2,400 a week, are twice for twice the fee |
-| OpenAI | Pro $100 | Pro $200 | 1 | ×21 was measured on Pro $100 and assumes the allowance scales with the fee |
+| OpenAI | Pro $100 | Pro $200 | 1 | 16×, 21× and 49× are based on Pro $100, and assume the allowance scales with the fee |
 | Google | Ultra $100 (5× Pro) | Ultra $200 (20× Pro) | **2** | Four times the quota for twice the fee. No $200 account has been measured; extrapolated |
 
 Google's step needs its own caveat. [Google One's plan page](https://one.google.com/about/google-ai-plans)
@@ -241,12 +273,11 @@ uses on $100, and a Google run uses a quarter.
   whether the allowance scales with the fee. Other models would test how broadly the Sol result applies.
 - **OpenAI's shared allowance.** On Plus and Pro, Codex already shares one agentic allowance with ChatGPT
   Work, Word, Excel and PowerPoint ([OpenAI on credits](https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans)),
-  so a subscriber who uses those too has less of it for Codex. The ×21 assumes it all goes to Codex.
+  so a subscriber who uses those too has less of it for Codex. These multiples assume it all goes to Codex.
   ChatGPT conversations reportedly join a shared pool in December 2026, which could shrink it further.
 - **Generation and model weights.** Before the change a GPT-5.6 run bought about 1.6× more API value per
   point of allowance than a GPT-6 run (inventivehq), and nobody has published how much allowance GPT-6
-  Luna uses per dollar. The board applies one figure per family; a published per-model weight would be a
-  reason to split one.
+  Luna uses per dollar. Astra now has separate measured rates. Better evidence for other models would replace the Sol-derived fallback.
 - **A measured Ultra $200 account.** The ×2 step for Google is Google's stated 5× / 20× ratio, not a
   measurement.
 - **Gemini on cache-heavy work, and a second Neon account.** Both Google figures are one account each,

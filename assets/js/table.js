@@ -27,8 +27,8 @@ import {
   COLUMNS, GROUPS, TOTALS, fmtCost, fmtWall, fmtInt,
   barRatio, barScales, effortSuffix, effortDefKey, defHref, el, svgEl, compareRuns, sampleTitle,
   costField, columnLabel, sortField,
-} from './format.js?v=26319c6426';
-import { runColor } from './theme.js?v=26319c6426';
+} from './format.js?v=c6d89cfeb1';
+import { runColor } from './theme.js?v=c6d89cfeb1';
 
 const MOBILE_LABEL = {
   extras: 'Unplanted (not scored)',

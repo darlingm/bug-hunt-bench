@@ -1,12 +1,12 @@
 /* The report keeps every harness in view. Shared renderers take the benchmark's
    score scale, measurement labels and per-run observations from the report data. */
-import { COLUMNS, GROUPS, el, fmtDate, runName, reportFootnotes } from './format.js?v=26319c6426';
-import { renderColgroup, renderHead, renderBody } from './table.js?v=26319c6426';
-import { AXES, renderScatter } from './scatter.js?v=26319c6426';
-import { renderCoverage, coverageOrderNote, coverageSummaryNote } from './coverage.js?v=26319c6426';
-import { initTheme } from './theme.js?v=26319c6426';
-import { exportView } from './export-png.js?v=26319c6426';
-import './nav.js?v=26319c6426';
+import { COLUMNS, GROUPS, el, fmtDate, runName, reportFootnotes } from './format.js?v=c6d89cfeb1';
+import { renderColgroup, renderHead, renderBody } from './table.js?v=c6d89cfeb1';
+import { AXES, renderScatter } from './scatter.js?v=c6d89cfeb1';
+import { renderCoverage, coverageOrderNote, coverageSummaryNote } from './coverage.js?v=c6d89cfeb1';
+import { initTheme } from './theme.js?v=c6d89cfeb1';
+import { exportView } from './export-png.js?v=c6d89cfeb1';
+import './nav.js?v=c6d89cfeb1';
 
 const $ = (id) => document.getElementById(id);
 const names = (runs) => new Intl.ListFormat('en').format(runs.map(runName).sort());
